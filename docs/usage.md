@@ -1,5 +1,5 @@
 ---
-type: Guide
+type: Usage
 title: servicenow-provider-kog — usage
 description: Install the operator, sign in and create a change request.
 resource: oci://ghcr.io/krateo-blueprints/charts/servicenow-provider-kog
@@ -16,7 +16,7 @@ timestamp: 2026-12-24T00:00:00Z
    helm install servicenow-provider-kog ./chart -n krateo-system --set servicenow.baseUrl=https://example.service-now.com
    ```
 
-3. Store the login in a Secret and apply the [example](./examples.md).
+3. Store the login in a Secret and apply the [example](../examples/change-request/README.md).
 
 **Check the read right first.** Sign in as the operator's user and open an existing change request. Without that right the operator can create one record too many,
 because ServiceNow doesn't say that something is hidden.

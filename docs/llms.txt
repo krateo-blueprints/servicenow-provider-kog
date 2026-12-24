@@ -5,7 +5,8 @@ docs/overview.md: behaviour in each situation, origin of the OpenAPI document
 docs/usage.md: install
 docs/configuration.md: values and sign-in
 docs/api.md: fields
-docs/examples.md: complete example
+docs/examples.md: list of examples
+examples/change-request/: complete example
 docs/release.md: what is missing before the first release
 docs/log.md: history
 chart/assets/changerequest.yaml: OpenAPI document (subset)

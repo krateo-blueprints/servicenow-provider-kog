@@ -1,5 +1,5 @@
 ---
-type: Component
+type: Architecture
 title: servicenow-provider-kog — overview
 description: How the operator finds, creates and updates a change request, and what it refuses to do.
 resource: oci://ghcr.io/krateo-blueprints/charts/servicenow-provider-kog

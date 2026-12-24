@@ -1,5 +1,5 @@
 ---
-type: Reference
+type: Configuration
 title: servicenow-provider-kog — configuration
 description: The chart's only value and the two ways to sign in.
 resource: oci://ghcr.io/krateo-blueprints/charts/servicenow-provider-kog

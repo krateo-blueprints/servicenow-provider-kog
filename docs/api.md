@@ -1,5 +1,5 @@
 ---
-type: Reference
+type: API
 title: servicenow-provider-kog — api
 description: The fields of ChangeRequest.
 resource: oci://ghcr.io/krateo-blueprints/charts/servicenow-provider-kog
