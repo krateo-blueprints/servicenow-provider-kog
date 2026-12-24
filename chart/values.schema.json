@@ -1,0 +1,22 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "title": "ServiceNow change requests",
+  "additionalProperties": false,
+  "properties": {
+    "global": {"type": "object", "title": "Global values", "description": "Values passed down by a parent chart. Not used here."},
+    "servicenow": {
+      "type": "object",
+      "title": "ServiceNow",
+      "additionalProperties": false,
+      "properties": {
+        "baseUrl": {
+          "type": "string",
+          "title": "Address of the instance",
+          "description": "Without a path or a slash at the end, for example https://example.service-now.com",
+          "x-krateo-required-on-create": true
+        }
+      }
+    }
+  }
+}

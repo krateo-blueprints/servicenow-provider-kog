@@ -1,0 +1,21 @@
+apiVersion: v2
+name: servicenow-provider-kog
+description: >-
+  Installs the operator that creates change requests in ServiceNow, keeps them up to date and shows their number, state and approval in Kubernetes. It
+  needs a ServiceNow user that may read, create and change change requests. Deleting the resource in Kubernetes keeps the record in ServiceNow.
+type: application
+version: CHART_VERSION
+appVersion: "CHART_VERSION"
+home: https://github.com/krateo-blueprints/servicenow-provider-kog
+keywords: [servicenow, change-request, itsm, kog]
+annotations:
+  krateo.io/category: support
+  krateo.io/display-name: ServiceNow change requests
+  krateo.io/maturity: alpha
+  krateo.io/requires-oasgen-provider: ">= 1.21.0"
+  krateo.io/requires-oasgen-provider-reason: "oasgen-provider generates the kind and runs the operator that calls ServiceNow"
+sources:
+  - https://github.com/krateo-blueprints/servicenow-provider-kog
+  - https://www.servicenow.com/docs/
+maintainers:
+  - name: krateo

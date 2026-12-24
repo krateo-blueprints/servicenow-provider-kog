@@ -1,0 +1,84 @@
+{{- $base := toString .Values.servicenow.baseUrl }}
+{{- if not (regexMatch "^https?://[^/?#\\s\"\\\\]+$" $base) }}
+{{- fail "Enter the address of the ServiceNow instance in servicenow.baseUrl, without a path or a slash at the end, for example https://example.service-now.com" }}
+{{- end }}
+{{- $fields := "sys_id,number,state,approval,type,correlation_id,short_description,description,justification,implementation_plan,backout_plan,test_plan,assignment_group,start_date,end_date" }}
+{{- $link := printf ". + {link: (\"%s/nav_to.do?uri=change_request.do%%3Fsys_id%%3D\" + .sys_id)}" $base }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Release.Name }}-changerequest
+  labels:
+    app.kubernetes.io/name: {{ .Chart.Name }}
+    app.kubernetes.io/instance: {{ .Release.Name }}
+    app.kubernetes.io/managed-by: {{ .Release.Service }}
+data:
+  changerequest.yaml: |
+{{ tpl (.Files.Get "assets/changerequest.yaml") . | fromYaml | toYaml | indent 4 }}
+---
+apiVersion: ogen.krateo.io/v1alpha1
+kind: RestDefinition
+metadata:
+  name: {{ .Release.Name }}-changerequest
+  labels:
+    app.kubernetes.io/name: {{ .Chart.Name }}
+    app.kubernetes.io/instance: {{ .Release.Name }}
+    app.kubernetes.io/managed-by: {{ .Release.Service }}
+spec:
+  oasPath: configmap://{{ .Release.Namespace }}/{{ .Release.Name }}-changerequest/changerequest.yaml
+  resourceGroup: servicenow.ogen.krateo.io
+  resource:
+    kind: ChangeRequest
+    identifiers: [correlation_id]
+    additionalStatusFields: [sys_id, number, state, approval, link]
+    # Only what the update can send is compared, so the work of ServiceNow's own people (state, approval) is never undone.
+    compareScope: updatable
+    # No delete action: the record stays in ServiceNow as evidence.
+    verbsDescription:
+    - action: findby
+      method: GET
+      path: /api/now/table/change_request
+      itemsPath: result
+      fieldMapping:
+      # An exact search. A "^" would add a second condition, so anything outside the allowed characters is refused before a call is made.
+      - inQuery: sysparm_query
+        inCustomResource: spec.correlation_id
+        valueMapping:
+          type: jq
+          jq:
+            inline: 'if test("^[A-Za-z0-9._:/-]{1,100}$") then "correlation_id=" + . else error("correlation_id: use at most 100 letters, digits and . _ : / -") end'
+      queries:
+      - {name: sysparm_fields, value: "{{ $fields }}"}
+      - {name: sysparm_exclude_reference_link, value: "true"}
+      - {name: sysparm_display_value, value: "false"}
+      - {name: sysparm_limit, value: "100"}
+      # A record without a reference can't answer an exact search: ServiceNow ignored the filter, so "not found" would be wrong.
+      responseTransform:
+        inline: {{ printf "if (.correlation_id // \"\") == \"\" then error(\"ServiceNow ignored the search for correlation_id\") else (%s) end" $link | quote }}
+    - action: get
+      method: GET
+      path: /api/now/table/change_request/{sys_id}
+      fieldMapping:
+      - {inPath: sys_id, inCustomResource: status.sys_id}
+      queries: &one
+      - {name: sysparm_fields, value: "{{ $fields }}"}
+      - {name: sysparm_exclude_reference_link, value: "true"}
+      - {name: sysparm_display_value, value: "false"}
+      # ServiceNow answers 404 for a deleted record and also for one this login may not read. Taken as "does not exist", every check would create
+      # another record, so the answer is read and refused with a message.
+      successCodes: [404]
+      responseTransform:
+        inline: {{ printf "if .result == null then error(\"ServiceNow doesn't return this record: it was deleted there, or this login may not read it\") else (.result | %s) end" $link | quote }}
+    - action: create
+      method: POST
+      path: /api/now/table/change_request
+      queries: *one
+      responseTransform: &unwrap
+        inline: {{ printf ".result | %s" $link | quote }}
+    - action: update
+      method: PATCH
+      path: /api/now/table/change_request/{sys_id}
+      fieldMapping:
+      - {inPath: sys_id, inCustomResource: status.sys_id}
+      queries: *one
+      responseTransform: *unwrap

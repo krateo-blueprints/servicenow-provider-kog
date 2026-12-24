@@ -1,0 +1,34 @@
+name: lint
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  pinned-uses:
+    uses: krateo-blueprints/charts/.github/workflows/pinned-uses.yaml@b93c2a34f240cbc85e9e3f22e7c8df7d89eba74c # 1.15.2
+
+  lint-docs:
+    uses: krateo-platformops/.github/.github/workflows/lint-docs.yaml@f4979a8c9bbc823669f53aa2786fcb60988211f7 # 3.10.8
+
+  chart:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: azure/setup-helm@v5
+        with:
+          version: v3.19.0
+      - name: The chart renders with an address and is refused without one
+        run: |
+          set -euo pipefail
+          sed -i 's/CHART_VERSION/0.0.0/g' chart/Chart.yaml
+          helm lint --strict chart -f chart/ci/default-values.yaml
+          n=$(helm template t chart -f chart/ci/default-values.yaml --set global.x=1 | grep -c '^kind:')
+          [ "$n" = 2 ] || { echo "::error::expected 2 objects, got $n"; exit 1; }
+          if out=$(helm template t chart 2>&1); then echo "::error::renders without servicenow.baseUrl"; exit 1; fi
+          grep -q 'Enter the address of the ServiceNow instance' <<<"$out" || { echo "::error::refused for another reason: $out"; exit 1; }
