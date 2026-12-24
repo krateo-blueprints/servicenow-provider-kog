@@ -1,24 +1,28 @@
 apiVersion: apps/v1
 kind: Deployment
-metadata: {name: fake-servicenow}
+metadata: {name: fake-servicenow, namespace: sn-e2e}
 spec:
   replicas: 1
   selector: {matchLabels: {app: fake-servicenow}}
   template:
     metadata: {labels: {app: fake-servicenow}}
     spec:
+      automountServiceAccountToken: false
+      securityContext: {runAsNonRoot: true, runAsUser: 20001, runAsGroup: 20001, fsGroup: 20001, seccompProfile: {type: RuntimeDefault}}
       containers:
         - name: fake
           image: python:3.15.3-alpine3.25@sha256:13776e2caf0d34b5e76aedb7cec8682d4912b694e2cfda15ec7391124c1d211b
           command: [python3, -I, /app/fake_servicenow.py, "8080"]
           ports: [{containerPort: 8080}]
+          securityContext: {allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: {drop: [ALL]}}
+          resources: {requests: {cpu: 50m, memory: 64Mi}, limits: {cpu: "1", memory: 256Mi}}
           readinessProbe: {httpGet: {path: /healthz, port: 8080}, periodSeconds: 2}
           volumeMounts: [{name: app, mountPath: /app}]
       volumes: [{name: app, configMap: {name: fake-servicenow}}]
 ---
 apiVersion: v1
 kind: Service
-metadata: {name: fake-servicenow}
+metadata: {name: fake-servicenow, namespace: sn-e2e}
 spec:
   selector: {app: fake-servicenow}
   ports: [{port: 8080, targetPort: 8080}]
