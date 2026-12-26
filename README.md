@@ -21,7 +21,7 @@ the same `correlation_id` and creates **one** more. It then stops with an error,
 
 What must exist first:
 
-- oasgen-provider 1.21.0 or newer
+- oasgen-provider 1.21.0 or newer, but not 1.23.0; 1.24.0 is recommended
 - A ServiceNow user that may **read**, create and change change requests. Test the read right first (see below).
 - A Secret with that user's login, and a `ChangeRequestConfiguration` that names it (basic sign-in or an OAuth access token)
 

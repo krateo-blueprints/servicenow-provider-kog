@@ -9,7 +9,7 @@ timestamp: 2026-12-24T00:00:00Z
 
 # Usage
 
-1. Install oasgen-provider 1.21.0 or newer.
+1. Install oasgen-provider 1.21.0 or newer, but not 1.23.0; 1.24.0 is recommended.
 2. Install the chart from a checkout (there is no release yet). Replace `CHART_VERSION` in `chart/Chart.yaml` with `0.0.0` first:
 
    ```sh
