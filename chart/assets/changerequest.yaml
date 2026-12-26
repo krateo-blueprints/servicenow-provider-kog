@@ -1,0 +1,95 @@
+openapi: 3.0.1
+info:
+  title: ServiceNow Table API - change_request (subset)
+  version: latest
+  description: >-
+    Paths, methods and parameters follow the Table API document that a ServiceNow instance exports from its REST API Explorer. That export
+    describes no record fields, only status 200 and no sign-in; those parts are written by hand from the documentation.
+servers:
+- url: '{{ .Values.servicenow.baseUrl }}'
+security:
+- basicAuth: []
+- bearerAuth: []
+paths:
+  /api/now/table/change_request:
+    get:
+      operationId: findChangeRequest
+      parameters:
+      - {name: sysparm_query, in: query, required: true, schema: {type: string}}
+      responses:
+        '200':
+          description: The records found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  result: {type: array, items: {$ref: '#/components/schemas/ChangeRequest'}}
+    post:
+      operationId: createChangeRequest
+      requestBody:
+        required: true
+        content: {application/json: {schema: {$ref: '#/components/schemas/ChangeRequestCreate'}}}
+      responses:
+        '201':
+          description: Created
+          content: {application/json: {schema: {$ref: '#/components/schemas/ChangeRequest'}}}
+  /api/now/table/change_request/{sys_id}:
+    get:
+      operationId: getChangeRequest
+      parameters:
+      - {name: sys_id, in: path, required: true, schema: {type: string}}
+      responses:
+        '200':
+          description: The record
+          content: {application/json: {schema: {$ref: '#/components/schemas/ChangeRequest'}}}
+        '404': {description: No such record, or no right to read it}
+    patch:
+      operationId: updateChangeRequest
+      parameters:
+      - {name: sys_id, in: path, required: true, schema: {type: string}}
+      requestBody:
+        required: true
+        content: {application/json: {schema: {$ref: '#/components/schemas/ChangeRequestUpdate'}}}
+      responses:
+        '200':
+          description: Changed
+          content: {application/json: {schema: {$ref: '#/components/schemas/ChangeRequest'}}}
+components:
+  securitySchemes:
+    basicAuth: {type: http, scheme: basic}
+    bearerAuth: {type: http, scheme: bearer, description: OAuth access token}
+  schemas:
+    ChangeRequestUpdate:
+      type: object
+      properties: &fields
+        short_description: {type: string, description: 'Title of the change request, at most 160 characters.'}
+        description: {type: string, description: What is going to change.}
+        justification: {type: string, description: Why the change is needed.}
+        implementation_plan: {type: string, description: How the change is carried out.}
+        backout_plan: {type: string, description: How the change is undone if it fails.}
+        test_plan: {type: string, description: How the result is checked.}
+        assignment_group: {type: string, description: 'sys_id of the group that handles the change request (32 characters, not the name).'}
+        start_date: {type: string, description: 'Planned start in UTC, for example 2027-01-31 09:00:00.'}
+        end_date: {type: string, description: 'Planned end in UTC, for example 2027-01-31 11:00:00.'}
+    ChangeRequestCreate:
+      type: object
+      required: [correlation_id, short_description]
+      properties:
+        <<: *fields
+        correlation_id:
+          type: string
+          description: >-
+            Your own unique reference, at most 100 characters (letters, digits and . _ : / -). The operator finds the record again by it. Can't be changed later.
+        type: {type: string, description: 'Kind of change, for example normal or emergency. Used only when the record is created.'}
+    ChangeRequest:
+      type: object
+      properties:
+        <<: *fields
+        correlation_id: {type: string}
+        type: {type: string}
+        sys_id: {type: string}
+        number: {type: string}
+        state: {type: string}
+        approval: {type: string}
+        link: {type: string}

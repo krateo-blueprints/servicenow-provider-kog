@@ -1,0 +1,14 @@
+# servicenow-provider-kog
+# ServiceNow change requests as a Kubernetes resource. Not released, not proven on a real instance.
+docs/index.md: map
+docs/overview.md: behaviour in each situation, origin of the OpenAPI document
+docs/usage.md: install
+docs/configuration.md: values and sign-in
+docs/api.md: fields
+docs/examples.md: list of examples
+examples/change-request/: complete example
+docs/release.md: what is missing before the first release
+docs/log.md: history
+chart/assets/changerequest.yaml: OpenAPI document (subset)
+chart/templates/changerequest.yaml: ConfigMap and RestDefinition
+test/e2e/run.sh: cluster and cases; fake_servicenow.py: simulated ServiceNow; cases.py: the nine cases

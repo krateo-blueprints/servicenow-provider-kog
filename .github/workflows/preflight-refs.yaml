@@ -1,0 +1,24 @@
+# Resolve every chart and image reference in this repository against its registry.
+#
+# The check itself is the organisation's shared reusable workflow; this file only decides when it
+# runs. It is a LIVE check, not a lint: the failure it guards is "this version was never published",
+# which no local validation sees. It resolves ANONYMOUSLY on purpose, because the child's kubelet and
+# core-provider pull without credentials, so it tests what they experience. The weekly run catches
+# a package deleted or made private long after the last commit.
+
+name: preflight-refs
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  preflight:
+    uses: krateo-platformops/.github/.github/workflows/preflight-refs.yaml@e9744010ee91fc48fd86c6edac9334648629186a # 3.13.0

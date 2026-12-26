@@ -1,0 +1,3 @@
+servicenow:
+  # Address of the ServiceNow instance, without a path or a slash at the end.
+  baseUrl: ""
